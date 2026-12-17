@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprig · Plant shop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f3ea;color:#163f34;font:16px/1.45 system-ui}
+main{max-width:670px;margin:5vh auto;padding:20px}
+header,nav,footer,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #ccd5c9;padding-bottom:18px}
+strong{font: bold 29px Georgia}
+small,footer{font-size:13px;color:#526960}
+small{margin-left:auto}
+h1,h2{font:normal clamp(25px,5vw,36px)/1.1 Georgia;margin:14px 0}
+h1{margin-top:30px}
+button{font:inherit;font-size:14px;color:inherit;background:white;border:1px solid #aec1b3;border-radius:24px;padding:10px 15px;cursor:pointer}
+button:hover,button[aria-pressed=true],nav:not(:has([aria-pressed=true])) button:first-child{background:#174d3e;color:white}
+article{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 6px 24px #19382d0b;margin:20px 0}
+.row>svg{width:42%;background:#e3ebd7;align-self:stretch}
+.row>div{flex:1;padding:12px}
+footer{border-top:1px solid #e6eae4;padding:14px 18px;justify-content:space-between}
+b{color:#176444}
+aside{padding:20px;background:#ffede1;color:#873817}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-size:14px}
+.grid>div{padding:10px 3px}
+.grid svg{width:100%;max-height:150px}
+.grid p{border-top:1px solid #ddd;padding-top:9px}
+.grid span{display:block;font-size:12px;color:#54685f}
+.best{background:#e4eedb}
+.sort{padding:12px;font-size:14px}
+select{padding:6px;color:inherit;background:white;border-radius:8px}
+@media(max-width:480px){main{margin:0 auto;padding:12px}.grid{font-size:12px}button{padding:9px 11px}.row{gap:0}}
+</style>
+<main>
+<header><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="18" fill="#164d3f"/><path fill="#d6ed9c" d="M17 28Q18 9 29 8Q30 20 19 22L19 28ZM16 21Q5 19 7 12Q16 12 16 21"/></svg><strong>Sprig</strong><small>Plant shop · Chat demo</small></header>
+<section>
+<h1>What can I help you find?</h1>
+<nav><button data-id="pick">Find me a low-light plant</button><button data-id="compare">Compare 3 plants</button><button data-id="old">Try the old card</button></nav>
+</section>
+<div id="answer" aria-live="polite"></div>
+</main>
+<script>
+const catalog=[
+  {"name":"Snake plant","price":24,"light":"Low to bright","water":"Every 3–4 weeks","shape":"spear"},
+  {"name":"ZZ plant","price":32,"light":"Low to medium","water":"Every 2–3 weeks","shape":"zz"},
+  {"name":"Rubber tree","price":38,"light":"Bright indirect","water":"Every 1–2 weeks","shape":"tree"}
+]
+const assets=[
+  {
+    "id": "pick",
+    "source": "plants.json",
+    "revision": 2,
+    "status": "approved",
+    "digest": "a99faa10f0c36fadfffea2d03c9819d3b45cbaaed8dd0f678954445e075495b9"
+  },
+  {
+    "id": "compare",
+    "source": "plants.json",
+    "revision": 2,
+    "status": "approved",
+    "digest": "44068757530292ef43a94c31c2cb17e60cadad1a6577674ea9a90813e3a66415"
+  },
+  {
+    "id": "old",
+    "source": "plants.json",
+    "revision": 1,
+    "status": "revoked",
+    "reason": "The shop changed the snake plant price. Revision 1 still shows the old price."
+  }
+]
+
+const answer=document.querySelector('#answer')
+function picture(shape){
+ let leaves=''
+ const colors=['#204f37','#4e823f','#8ca945','#316c4c']
+ for(let i=0;i<9;i++){
+   const angle=[-38,36,-22,20,0,-32,28,-11,10][i]
+   const height=[89,102,130,119,150,68,76,105,90][i]
+   const fill=colors[i%4]
+   if(shape==='spear') leaves+='<g transform="rotate('+angle+')"><path d="M0 0 Q-23 -50 0 -'+height+' Q20 -60 0 0" fill="'+fill+'" stroke="#c1cb62" stroke-width="2"/><path d="M0 0L0 -'+height+'" stroke="#ffffff44"/></g>'
+   if(shape==='zz'&&i<5){
+     leaves+='<g transform="rotate('+angle+')"><path d="M0 0v-'+height+'" stroke="#426538" stroke-width="3"/>'
+     for(let y=24;y<height;y+=24)for(let side of [-1,1])leaves+='<ellipse transform="translate(0 -'+y+') rotate('+side*42+')" cy="-15" rx="8" ry="18" fill="'+colors[(i+y/24+(side+1)/2)%4]+'"/>'
+     leaves+='</g>'
+   }
+   if(shape==='tree')leaves+='<g transform="translate(0 -'+(28+i*14)+') rotate('+(i===8?0:i%2?67:-67)+')"><ellipse cy="-29" rx="18" ry="34" fill="'+fill+'"/><path d="M0 0V-52" stroke="#e1be89"/></g>'
+ }
+ return '<svg viewBox="0 0 220 250" aria-hidden="true"><ellipse cx="110" cy="231" rx="68" ry="7" fill="#153e3020"/><g transform="translate(110 170)">'+(shape==='tree'?'<path stroke="#754629" stroke-width="5" d="M0 0V-145"/>':'')+leaves+'</g><path fill="#bc6040" d="M65 170H155L144 228Q110 236 76 228Z"/><path fill="#e58b5e" d="M65 170H124L119 232L76 228Z"/><rect x="59" y="165" width="102" height="17" rx="4" fill="#d87650"/></svg>'
+}
+function render({label,error,plants}){
+ answer.innerHTML='<article><div></div><footer><b></b><span></span></footer></article>'
+ const body=answer.querySelector('article>div')
+ answer.querySelector('b').textContent=error?'⊘ Blocked':'✓ Approved'
+ answer.querySelector('span').textContent=label||''
+ if(error){
+   body.append(document.createElement('aside'))
+   body.firstChild.textContent=error
+   return
+ }
+ const p=plants[0]
+ if(plants.length===1){
+   body.className='row'
+   body.innerHTML=picture(p.shape)+'<div><small>MY PICK</small><h2>'+p.name+'</h2><b>$'+p.price+'</b><p>'+p.light+' light</p>Water every '+p.water.slice(6)+'</div>'
+   return
+ }
+ body.innerHTML='<div class="sort"><label>Highlight <select><option>Lowest price</option><option>Brightest spot</option></select></label></div><div class="grid"></div>'
+ const select=body.querySelector('select')
+ select.onchange=()=>{
+   const best=select.selectedIndex?plants.find(x=>x.light.startsWith('Bright')):plants.reduce((a,b)=>a.price<b.price?a:b)
+   body.lastChild.innerHTML=plants.map(x=>'<div class="'+(best===x?'best':'')+'">'+picture(x.shape)+'<br><b>'+x.name+'</b><br>$'+x.price+'<p><span>Light</span>'+x.light+'</p><p><span>Water</span>'+x.water+'</p></div>').join('')
+ }
+ select.onchange()
+}
+
+document.querySelector('nav').onclick = event => {
+ const id = event.target.dataset.id
+ if (!id) return
+ document.querySelectorAll('button').forEach(button => {
+   button.setAttribute('aria-pressed', button === event.target)
+ })
+ const asset = assets.find(item => item.id === id)
+ if (!asset) return render({error:'No verifiable approval found.'})
+ const label = asset.source + ' · Rev ' + asset.revision
+ if (asset.status === 'revoked') {
+   return render({label, error:'Approval revoked. ' + asset.reason})
+ }
+ if (asset.status !== 'approved' || !['pick','compare'].includes(id)) {
+   return render({label, error:'No verifiable approval found.'})
+ }
+ render({label, plants:catalog.slice(0, id === 'compare' ? 3 : 1)})
+}
+</script></html>
